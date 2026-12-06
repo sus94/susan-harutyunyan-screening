@@ -10,6 +10,7 @@ ui-tests/cypress/results/
 # Environment variables
 .env
 .env.*
+cypress.env.json
 
 # OS files
 .DS_Store
