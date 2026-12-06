@@ -7,6 +7,8 @@ class LoginPage {
 
     getErrorMessage = () => cy.get("#alert .alert-danger");
 
+    getSuccessMessage = () => cy.get("#account-login .alert-success");
+
     getForgottenPasswordLink = () => cy.contains("#form-login a", "Forgotten Password");
 
     visit = () => {
