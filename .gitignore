@@ -14,3 +14,9 @@ cypress.env.json
 
 # OS files
 .DS_Store
+
+# Python / API tests
+.venv/
+__pycache__/
+.pytest_cache/
+api-tests/reports/
