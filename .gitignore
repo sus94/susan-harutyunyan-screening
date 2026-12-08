@@ -20,3 +20,6 @@ cypress.env.json
 __pycache__/
 .pytest_cache/
 api-tests/reports/
+
+# Editor settings
+.vscode/
