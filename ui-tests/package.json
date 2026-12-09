@@ -8,6 +8,8 @@
     "cy:run": "cypress run",
     "cy:run:chrome": "cypress run --browser chrome",
     "test": "cypress run",
+    "cy:run:smoke": "cypress run --expose grep=@smoke,grepFilterSpecs=true,grepOmitFiltered=true",
+    "cy:run:known-bugs": "cypress run --expose grep=@known-bug,grepFilterSpecs=true,grepOmitFiltered=true",
     "report:open": "open cypress/reports/html/index.html",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
@@ -19,6 +21,7 @@
   "license": "ISC",
   "type": "commonjs",
   "devDependencies": {
+    "@cypress/grep": "^7.0.0",
     "@eslint/js": "^10.0.1",
     "chance": "^1.1.13",
     "cypress": "^16.5.0",

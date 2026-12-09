@@ -8,6 +8,8 @@ module.exports = defineConfig({
 
         setupNodeEvents(on, config) {
             require("cypress-mochawesome-reporter/plugin")(on);
+            const { plugin: cypressGrepPlugin } = require("@cypress/grep/plugin");
+            cypressGrepPlugin(config);
             return config;
         },
 
