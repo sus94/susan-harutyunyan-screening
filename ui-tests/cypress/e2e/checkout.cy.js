@@ -94,7 +94,7 @@ describe("Checkout process", () => {
     };
 
     describe("Guest Account", () => {
-        it("TC-CHECKOUT-001, TC-CHECKOUT-004: should complete checkout as a guest, show the order confirmation and empty the cart", () => {
+        it("TC-CHECKOUT-001, TC-CHECKOUT-004: should complete checkout as a guest, show the order confirmation and empty the cart @smoke", () => {
             cy.addProductToCart(products.iphone.id, 1);
             reachOrderReview();
 
@@ -135,7 +135,7 @@ describe("Checkout process", () => {
             cy.url().should("include", "route=checkout/checkout");
         });
 
-        it("TC-CHECKOUT-003: should show an order summary that matches the cart", () => {
+        it("TC-CHECKOUT-003: should show an order summary that matches the cart @smoke", () => {
             const { iphone, ipodNano } = products;
             cy.addProductToCart(iphone.id, 1);
             cy.addProductToCart(ipodNano.id, 1);
@@ -200,7 +200,7 @@ describe("Checkout process", () => {
             cy.clearCart();
         });
 
-        it("TC-CHECKOUT-006: should complete checkout as a logged-in customer with a saved address", () => {
+        it("TC-CHECKOUT-006: should complete checkout as a logged-in customer with a saved address @smoke", () => {
             cy.addProductToCart(products.iphone.id, 1);
             proceedToCheckout({ loggedIn: true });
 
@@ -326,7 +326,7 @@ describe("Checkout process", () => {
     });
 
     describe("Register during checkout", () => {
-        it("TC-CHECKOUT-008: should create an account and complete checkout when registering", () => {
+        it("TC-CHECKOUT-008: should create an account and complete checkout when registering @smoke", () => {
             const customer = newRegistrant();
             cy.addProductToCart(products.iphone.id, 1);
             proceedToCheckout();

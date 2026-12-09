@@ -12,7 +12,7 @@ describe("Login functionality", () => {
     const accountPage = new AccountPage();
 
     describe("Successful login", () => {
-        it("TC-AUTH-001: should successfully log in with valid credentials", () => {
+        it("TC-AUTH-001: should successfully log in with valid credentials @smoke", () => {
             cy.login();
             cy.url().should("include", "route=account/account");
             accountPage.getHeading().should("be.visible");

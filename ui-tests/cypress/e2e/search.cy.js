@@ -15,7 +15,7 @@ describe("Product search", () => {
         });
     });
 
-    it("TC-SEARCH-001: should find products by product name from the header search", () => {
+    it("TC-SEARCH-001: should find products by product name from the header search @smoke", () => {
         homePage.visit();
         homePage.searchFor(data.byName);
 
