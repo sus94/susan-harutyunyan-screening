@@ -757,3 +757,28 @@
 | Shopping Cart  |          9 |
 | Checkout       |         13 |
 | **Total**      |     **34** |
+
+### Latest Run Results
+
+Latest full run: **9 December 2026**, all 5 specs, run locally with `npm test`. The 34 test cases are covered by 35 automated tests: TC-CART-001 and TC-SEARCH-002 each have two tests, and TC-CHECKOUT-001 and TC-CHECKOUT-004 share one.
+
+| Specs | Tests | Passed | Failed | Pass rate | Duration |
+| ----- | ----- | ------ | ------ | --------- | -------- |
+| 5     | 35    | 27     | 8      | 77%       | 3m 50s   |
+
+All 8 failures are expected: each test is tagged `@known-bug` and checks for a defect that is still open in the application. None of them is a fault in the tests.
+
+| Test case       | Failing check                                              | Defect  |
+| --------------- | ---------------------------------------------------------- | ------- |
+| TC-AUTH-004     | Required-field validation when login credentials are empty | BUG-001 |
+| TC-AUTH-006     | Reset link is sent for a registered email                  | BUG-003 |
+| TC-CART-001     | Header cart counter updates after adding a product         | BUG-004 |
+| TC-SEARCH-002   | Search excludes products outside the selected category     | BUG-005 |
+| TC-CART-003     | Totals are recalculated when the quantity is updated       | BUG-006 |
+| TC-AUTH-007     | Password reset does not reveal whether an account exists   | BUG-007 |
+| TC-CHECKOUT-005 | Checkout button is disabled when a product is not in stock | BUG-009 |
+| TC-CHECKOUT-007 | Logging in from checkout returns the customer to checkout  | BUG-010 |
+
+Details of each defect are in the [bug reports](bug-reports.md). To run only these tests: `npm run cy:run:known-bugs`.
+
+**Full report:** [ui-test-report.html](../reports/ui-test-report.html). GitLab shows HTML files as source code, so download the file (**Download** button on the file page) and open it in a browser. The report is a single self-contained file that includes the screenshot of each failure.
