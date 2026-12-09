@@ -1,0 +1,16 @@
+{
+  "iphone": { "id": 40, "name": "iPhone" },
+  "ipodNano": { "id": 36, "name": "iPod Nano" },
+  "search": {
+    "byName": "iPhone",
+    "nonexistent": "zzqx-no-such-product",
+    "category": {
+      "keyword": "Canon",
+      "selectedCategory": "Cameras",
+      "nonMatchingCategory": "Phones & PDAs"
+    },
+    "description": {
+      "phrase": "multi-touch"
+    }
+  }
+}
