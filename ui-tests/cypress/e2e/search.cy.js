@@ -32,7 +32,7 @@ describe("Product search", () => {
 
     // The category filter itself runs on the server, which returns the results as a
     // finished HTML page. What the UI controls is the request, so check its query.
-    it("TC-SEARCH-002: should send the keyword and selected category with the search request", () => {
+    it("TC-SEARCH-002a: should send the keyword and selected category with the search request", () => {
         const { keyword, selectedCategory } = data.category;
 
         searchPage.visit();
@@ -68,7 +68,7 @@ describe("Product search", () => {
     // Blocked by BUG-005: Canon products are currently listed in Phones & PDAs, so this
     // fails whether or not the search applies the category. It can only show the
     // server-side filter works once the category data is fixed.
-    it("TC-SEARCH-002: should exclude products outside the selected category [BUG-005] @known-bug", () => {
+    it("TC-SEARCH-002b: should exclude products outside the selected category [BUG-005] @known-bug", () => {
         const { keyword, nonMatchingCategory } = data.category;
 
         searchPage.visit();
