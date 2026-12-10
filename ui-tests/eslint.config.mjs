@@ -46,6 +46,18 @@ export default defineConfig([
             "mocha/no-mocha-arrows": "off",
             // Cypress chainables (cy.x().then()) look like promises but are not
             "mocha/no-async-in-sync-tests": "off",
+            // A leftover `.only` is reported by the rule below, with a clearer
+            // message than the plugin's "Unexpected exclusive mocha test".
+            "mocha/no-exclusive-tests": "off",
+            "no-restricted-syntax": [
+                "error",
+                {
+                    selector:
+                        "CallExpression > MemberExpression.callee[property.name='only'][object.name=/^(describe|context|it|specify)$/]",
+                    message:
+                        "Remove `.only` before committing: it makes Cypress run only this test/suite and silently skip every other test in the file.",
+                },
+            ],
         },
     },
 

@@ -56,8 +56,11 @@ jobs:
                   cache: npm
                   cache-dependency-path: ui-tests/package-lock.json
             - run: npm ci --no-audit --no-fund
-            - run: npm run lint # --max-warnings 0: fails on a leftover `.only` etc.
-            - run: npm run format:check
+            # Each problem is also shown as an annotation on the file and line.
+            - name: ESLint (fix locally with npm run lint:fix)
+              run: npm run lint # --max-warnings 0: any warning fails the job too
+            - name: Prettier check (fix locally with npm run format)
+              run: npm run format:check
 
     cypress:
         name: ${{ inputs.title }} (Chrome)
