@@ -59,7 +59,7 @@ cp cypress.env.example.json cypress.env.json   # then fill in the account detail
 
 `cy:run:smoke` and `cy:run:regression` together cover the whole suite. Each run writes a Mochawesome HTML report to `cypress/reports/html/` and JUnit XML to `cypress/results/`. A sample report from a full run is committed at [`reports/ui-test-report.html`](ui-tests/reports/ui-test-report.html).
 
-**Known failures:** tests tagged `@known-bug` cover open defects and include the bug id in their title, e.g. `[BUG-001]`. They assert the correct behaviour, so they **fail until the defect is fixed**, and a full run is expected to report them as failures. One of them, `TC-CART-001 [BUG-004]`, is also tagged `@smoke`, so the smoke run fails too. Run them on their own with `npm run cy:run:known-bugs` to check whether a defect has been fixed.
+**Known failures:** tests tagged `@known-bug` cover open defects and include the bug id in their title, e.g. `[BUG-001]`. They assert the correct behaviour, so they **fail until the defect is fixed**, and a full run is expected to report them as failures. One of them, `TC-CART-001b [BUG-004]`, is also tagged `@smoke`, so the smoke run fails too. Run them on their own with `npm run cy:run:known-bugs` to check whether a defect has been fixed.
 
 **Documentation:**
 
