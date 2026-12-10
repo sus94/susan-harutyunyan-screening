@@ -2,6 +2,8 @@
 
 A comprehensive QA automation project demonstrating UI testing, REST API testing, and performance testing.
 
+**Project demo:** [docs/project-demo.mp4](docs/project-demo.mp4), a short video walkthrough of the project (~5 min).
+
 | Suite                                      | Target                                                                          | Tooling             | Runs in CI |
 | ------------------------------------------ | ------------------------------------------------------------------------------- | ------------------- | ---------- |
 | [UI tests](#ui-tests-cypress)              | [LambdaTest E-commerce Playground](https://ecommerce-playground.lambdatest.io)  | Cypress, JavaScript | Yes        |
