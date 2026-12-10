@@ -10,6 +10,7 @@ ui-tests/cypress/results/
 # Environment variables
 .env
 .env.*
+!.env.example
 cypress.env.json
 
 # OS files
