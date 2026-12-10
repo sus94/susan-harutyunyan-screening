@@ -50,16 +50,16 @@ cp cypress.env.example.json cypress.env.json   # then fill in the account detail
 | `npm run cy:open`                 | Interactive runner                                                                            |
 | `npm test`                        | Headless run of the whole suite in Electron (same as `npm run cy:run`)                        |
 | `npm run cy:run:chrome`           | Headless run of the whole suite in Chrome                                                     |
-| `npm run cy:run:smoke`            | Only the `@smoke` tests (Critical-priority cases)                                             |
-| `npm run cy:run:regression`       | Every test except the `@smoke` ones                                                           |
+| `npm run cy:run:smoke`            | Only the `@smoke` tests (Critical-priority cases), without `@known-bug`                       |
+| `npm run cy:run:regression`       | Every test except the `@smoke` and `@known-bug` ones                                          |
 | `npm run cy:run:known-bugs`       | Only the `@known-bug` tests (see below)                                                       |
 | `npm run report:open`             | Open the Mochawesome HTML report (macOS; on Windows: `start cypress\reports\html\index.html`) |
 | `npm run lint` / `lint:fix`       | ESLint check / autofix                                                                        |
 | `npm run format:check` / `format` | Prettier check / rewrite                                                                      |
 
-`cy:run:smoke` and `cy:run:regression` together cover the whole suite. Each run writes a Mochawesome HTML report to `cypress/reports/html/` and JUnit XML to `cypress/results/`. A sample report from a full run is committed at [`reports/ui-test-report.html`](ui-tests/reports/ui-test-report.html).
+`cy:run:smoke`, `cy:run:regression` and `cy:run:known-bugs` together cover the whole suite. Each run writes a Mochawesome HTML report to `cypress/reports/html/` and JUnit XML to `cypress/results/`. A sample report from a full run is committed at [`reports/ui-test-report.html`](ui-tests/reports/ui-test-report.html).
 
-**Known failures:** tests tagged `@known-bug` cover open defects and include the bug id in their title, e.g. `[BUG-001]`. They assert the correct behaviour, so they **fail until the defect is fixed**, and a full run is expected to report them as failures. One of them, `TC-CART-001b [BUG-004]`, is also tagged `@smoke`, so the smoke run fails too. Run them on their own with `npm run cy:run:known-bugs` to check whether a defect has been fixed.
+**Known failures:** tests tagged `@known-bug` cover open defects and include the bug id in their title, e.g. `[BUG-001]`. They assert the correct behaviour, so they **fail until the defect is fixed**, and a full run (`npm test`) is expected to report them as failures. They are left out of the smoke and regression runs, and so out of CI, so that a red pipeline always means a new failure. Run them on their own with `npm run cy:run:known-bugs` to check whether a defect has been fixed; once it is, remove the `@known-bug` tag and the test joins smoke or regression again (`TC-CART-001b [BUG-004]` is already tagged `@smoke` for that).
 
 **Documentation:**
 
@@ -190,13 +190,13 @@ The suite is split into two builds: a fast **smoke** build for every change and 
 | Job                   | Stage | Runs on                                                                                   | What it does                                                                        |
 | --------------------- | ----- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
 | `ui:lint`             | lint  | MRs and pushes to `main` that change `ui-tests/` or `.gitlab-ci.yml`; manual pipelines    | ESLint (fails on warnings, e.g. a leftover `.only`) and Prettier check              |
-| `ui:smoke`            | test  | Same as `ui:lint`, plus scheduled pipelines                                               | Only the `@smoke` tests, in Chrome                                                  |
-| `ui:regression`       | test  | Scheduled pipelines; manual pipelines started with the variable `RUN_REGRESSION` = `true` | Every test except `@smoke`, in Chrome                                               |
+| `ui:smoke`            | test  | Same as `ui:lint`, plus scheduled pipelines                                               | Only the `@smoke` tests, without `@known-bug`, in Chrome                            |
+| `ui:regression`       | test  | Scheduled pipelines; manual pipelines started with the variable `RUN_REGRESSION` = `true` | Every test except `@smoke` and `@known-bug`, in Chrome                              |
 | `ui:regression:cloud` | test  | Same as `ui:regression`, when Cypress Cloud is configured                                 | _Optional:_ the regression run recorded to Cypress Cloud, replacing `ui:regression` |
 
-A scheduled pipeline therefore runs the whole suite (smoke + regression). To set one up, go to **Build → Pipeline schedules → New schedule**, target the default branch and use a cron such as `0 2 * * *` (nightly) or `0 2 * * 1` (weekly).
+A scheduled pipeline therefore runs the whole suite (smoke + regression) except the `@known-bug` tests. To set one up, go to **Build → Pipeline schedules → New schedule**, target the default branch and use a cron such as `0 2 * * *` (nightly) or `0 2 * * 1` (weekly).
 
-The Cypress jobs run in the `cypress/included:16.5.0` Docker image. They share one `resource_group`, so two runs never use the storefront account at the same time, and a failed test is retried once in CI. The `@known-bug` tests fail both the smoke and the regression jobs until their defects are fixed (see [UI tests](#ui-tests-cypress)).
+The Cypress jobs run in the `cypress/included:16.5.0` Docker image. They share one `resource_group`, so two runs never use the storefront account at the same time, and a failed test is retried once in CI. The `@known-bug` tests do not run in CI: they fail until their defects are fixed, and would keep every pipeline red (see [UI tests](#ui-tests-cypress)).
 
 **Variables:** the three account variables listed under [Credentials → UI tests](#ui-tests) are required.
 

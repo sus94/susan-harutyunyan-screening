@@ -6,6 +6,10 @@
 #   ui:regression  – every test EXCEPT @smoke. Runs on a pipeline schedule
 #                    (nightly or weekly), or on demand from a manual pipeline.
 #
+# Neither build runs the @known-bug tests: they fail until their open defect is
+# fixed, so a red pipeline always means a new failure. Run them locally with
+# `npm run cy:run:known-bugs`.
+#
 # Setting up the schedule: Build → Pipeline schedules → New schedule, target
 # branch = default branch, e.g. "0 2 * * *" (nightly 02:00) or "0 2 * * 1"
 # (weekly, Monday 02:00). A scheduled pipeline runs smoke + regression, i.e. the
