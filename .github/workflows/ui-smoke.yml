@@ -1,0 +1,44 @@
+# Smoke build: only the @smoke UI tests (Cypress). Fast feedback on every pull
+# request and push to main, and part of the weekly full-suite run.
+# Run by hand: Actions → UI smoke tests → Run workflow.
+# The steps are in cypress-run.yml.
+
+name: UI smoke tests
+
+on:
+    push:
+        branches: [main]
+        paths:
+            - "ui-tests/**"
+            - ".github/workflows/ui-smoke.yml"
+            - ".github/workflows/cypress-run.yml"
+    pull_request:
+        paths:
+            - "ui-tests/**"
+            - ".github/workflows/ui-smoke.yml"
+            - ".github/workflows/cypress-run.yml"
+    schedule:
+        # Weekly, Monday 02:00 UTC, together with ui-regression.yml: smoke +
+        # regression = the full suite. The shared concurrency group runs them one
+        # after the other.
+        - cron: "0 2 * * 1"
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+# A newer push to the same branch/PR cancels a run that is still going.
+# Scheduled and manual runs are never cancelled this way.
+concurrency:
+    group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+    cancel-in-progress: ${{ github.event_name == 'push' || github.event_name == 'pull_request' }}
+
+jobs:
+    smoke:
+        name: Smoke
+        uses: ./.github/workflows/cypress-run.yml
+        with:
+            suite: smoke
+            title: Smoke
+            timeout-minutes: 15
+        secrets: inherit

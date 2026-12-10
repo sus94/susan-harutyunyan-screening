@@ -25,7 +25,7 @@ A comprehensive QA automation project demonstrating UI testing, REST API testing
 | `ui-tests/`          | E-commerce UI automation, with its [test plan, test cases and bug reports](ui-tests/docs/) |
 | `api-tests/`         | REST API automation, with its [test cases and bug reports](api-tests/docs/)                |
 | `performance-tests/` | HTTP load test, its results and [analysis](performance-tests/README.md)                    |
-| `.github/workflows/` | GitHub Actions workflow for the UI tests                                                   |
+| `.github/workflows/` | GitHub Actions workflows for the UI tests (smoke and regression builds)                    |
 
 ## Execution
 
@@ -185,19 +185,18 @@ CI covers the **UI tests only**. The API and performance tests are run locally.
 
 ### GitHub Actions
 
-CI runs on GitHub Actions, on GitHub's free hosted runners. The workflow is [`.github/workflows/ui-tests.yml`](.github/workflows/ui-tests.yml).
+CI runs on GitHub Actions, on GitHub's free hosted runners. There are two separate builds, each a workflow of its own; both call the shared steps in [`.github/workflows/cypress-run.yml`](.github/workflows/cypress-run.yml): lint (ESLint, failing on warnings such as a leftover `.only`, and a Prettier check), then the Cypress suite in Chrome.
 
-| Job          | Runs on                                                                                           | What it does                                                           |
-| ------------ | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `lint`       | Every run                                                                                         | ESLint (fails on warnings, e.g. a leftover `.only`) and Prettier check |
-| `smoke`      | Pull requests and pushes to `main` that change `ui-tests/` or the workflow; schedule; manual runs | Only the `@smoke` tests, without `@known-bug`, in Chrome               |
-| `regression` | The weekly schedule (Monday 02:00 UTC); manual runs with **Also run regression** ticked           | Every test except `@smoke` and `@known-bug`, in Chrome                 |
+| Workflow                                                                             | Runs on                                                                                                        | What it tests                                 |
+| ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| **UI smoke tests** ([`ui-smoke.yml`](.github/workflows/ui-smoke.yml))                | Pull requests and pushes to `main` that change `ui-tests/` or the smoke workflow; weekly schedule; manual runs | Only the `@smoke` tests, without `@known-bug` |
+| **UI regression tests** ([`ui-regression.yml`](.github/workflows/ui-regression.yml)) | Weekly schedule; manual runs                                                                                   | Every test except `@smoke` and `@known-bug`   |
 
-A scheduled run therefore runs the whole suite (smoke + regression) except the `@known-bug` tests. The schedule is weekly rather than nightly to stay inside the free Actions minutes of a private repository; change the `cron` in the workflow to run it more often.
+Both are scheduled weekly (Monday 02:00 UTC), so together they run the whole suite except the `@known-bug` tests. The schedule is weekly rather than nightly to stay inside the free Actions minutes of a private repository; change the `cron` in the workflows to run them more often.
 
-**Running it by hand:** **Actions → UI tests → Run workflow**. Tick **Also run regression** for the full suite.
+**Running a build by hand:** **Actions → UI smoke tests** or **UI regression tests → Run workflow**, or from the terminal: `gh workflow run "UI regression tests" --ref main`. Each runs only its own suite: regression does not run smoke first.
 
-The Cypress jobs run on `ubuntu-latest`, which has Chrome preinstalled, with Node 24. They share one concurrency group, `storefront-account`, so two runs never use the storefront account at the same time: regression waits for smoke, and runs even if smoke failed. A failed test is retried once in CI. A newer push to the same branch or pull request cancels a run still in progress.
+The Cypress jobs run on `ubuntu-latest`, which has Chrome preinstalled, with Node 24. They share one concurrency group, `storefront-account`, across both workflows, so two runs never use the storefront account at the same time: a run started while another is using the account waits for it. A failed test is retried once in CI. A newer push to the same branch or pull request cancels a smoke run still in progress.
 
 **Secrets:** the three account secrets listed under [Credentials → UI tests](#ui-tests) are required.
 
@@ -212,4 +211,4 @@ The Cypress jobs run on `ubuntu-latest`, which has Chrome preinstalled, with Nod
    git push github main
    ```
 3. Add the three secrets (see [Credentials → UI tests](#ui-tests)).
-4. Start a run from **Actions → UI tests → Run workflow**. The first push only starts a run if it changes `ui-tests/` or the workflow.
+4. Start a run from **Actions → UI smoke tests** (or **UI regression tests**) **→ Run workflow**. The first push only starts a smoke run if it changes `ui-tests/` or the smoke workflow.

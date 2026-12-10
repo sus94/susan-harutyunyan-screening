@@ -1,0 +1,27 @@
+# Regression build: every UI test (Cypress) EXCEPT @smoke and @known-bug.
+# Runs weekly, and by hand: Actions → UI regression tests → Run workflow.
+# It does not run smoke first; the smoke build is ui-smoke.yml.
+# The steps are in cypress-run.yml.
+
+name: UI regression tests
+
+on:
+    schedule:
+        # Weekly, Monday 02:00 UTC, together with ui-smoke.yml: smoke +
+        # regression = the full suite. Weekly rather than nightly to stay inside
+        # the free Actions minutes of a private repository.
+        - cron: "0 2 * * 1"
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+jobs:
+    regression:
+        name: Regression
+        uses: ./.github/workflows/cypress-run.yml
+        with:
+            suite: regression
+            title: Regression
+            timeout-minutes: 60
+        secrets: inherit
