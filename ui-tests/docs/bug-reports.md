@@ -170,7 +170,7 @@ See [Common Environment](#common-environment).
 **Severity:** Major  
 **Priority:** High  
 **Related Test Case:** TC-CART-001  
-**Automated Test:** `cypress/e2e/cart.cy.js` – "TC-CART-001 … [BUG-004]"
+**Automated Test:** `cypress/e2e/cart.cy.js` – "TC-CART-001b … [BUG-004]"
 
 ### Summary
 
@@ -214,7 +214,7 @@ See [Common Environment](#common-environment).
 **Severity:** Major  
 **Priority:** High  
 **Related Test Case:** TC-SEARCH-002  
-**Automated Test:** `cypress/e2e/search.cy.js` – "TC-SEARCH-002 … should exclude products outside the selected category [BUG-005]"
+**Automated Test:** `cypress/e2e/search.cy.js` – "TC-SEARCH-002b … should exclude products outside the selected category [BUG-005]"
 
 ### Summary
 

@@ -760,7 +760,7 @@
 
 ### Latest Run Results
 
-Latest full run: **9 December 2026**, all 5 specs, run locally with `npm test`. The 34 test cases are covered by 35 automated tests: TC-CART-001 and TC-SEARCH-002 each have two tests, and TC-CHECKOUT-001 and TC-CHECKOUT-004 share one.
+Latest full run: **9 December 2026**, all 5 specs, run locally with `npm test`. The 34 test cases are covered by 35 automated tests: TC-CART-001 and TC-SEARCH-002 each have two tests (suffixed `a` and `b` in the test titles, e.g. TC-CART-001a), and TC-CHECKOUT-001 and TC-CHECKOUT-004 share one.
 
 | Specs | Tests | Passed | Failed | Pass rate | Duration |
 | ----- | ----- | ------ | ------ | --------- | -------- |
@@ -772,8 +772,8 @@ All 8 failures are expected: each test is tagged `@known-bug` and checks for a d
 | --------------- | ---------------------------------------------------------- | ------- |
 | TC-AUTH-004     | Required-field validation when login credentials are empty | BUG-001 |
 | TC-AUTH-006     | Reset link is sent for a registered email                  | BUG-003 |
-| TC-CART-001     | Header cart counter updates after adding a product         | BUG-004 |
-| TC-SEARCH-002   | Search excludes products outside the selected category     | BUG-005 |
+| TC-CART-001b    | Header cart counter updates after adding a product         | BUG-004 |
+| TC-SEARCH-002b  | Search excludes products outside the selected category     | BUG-005 |
 | TC-CART-003     | Totals are recalculated when the quantity is updated       | BUG-006 |
 | TC-AUTH-007     | Password reset does not reveal whether an account exists   | BUG-007 |
 | TC-CHECKOUT-005 | Checkout button is disabled when a product is not in stock | BUG-009 |
