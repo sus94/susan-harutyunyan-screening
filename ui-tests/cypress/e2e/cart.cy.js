@@ -54,7 +54,7 @@ describe("Shopping cart", () => {
         });
 
         // Known defect BUG-004: the header cart counter stays at 0.
-        it.only("TC-CART-001b: should update the header cart counter after adding a product [BUG-004] @known-bug @smoke", () => {
+        it("TC-CART-001b: should update the header cart counter after adding a product [BUG-004] @known-bug @smoke", () => {
             productPage.visit(iphone.id);
             productPage.addToCart(2);
             productPage.getSuccessAlert().should("be.visible");
