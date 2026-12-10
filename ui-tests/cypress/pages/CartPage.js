@@ -1,3 +1,5 @@
+import { escapeRegExp } from "../support/utils";
+
 // Cart table columns: Image | Product | Quantity | Unit Price | Total
 //
 // The cart cells have no ids, names or data attributes, so price cells are
@@ -18,7 +20,7 @@ class CartPage {
     // label: "Sub-Total", "Total", ...
     getTotal = (label) =>
         cy
-            .contains("#checkout-total tr", new RegExp(`^\\s*${label}\\s`))
+            .contains("#checkout-total tr", new RegExp(`^\\s*${escapeRegExp(label)}\\s`))
             .find("td")
             .last();
 

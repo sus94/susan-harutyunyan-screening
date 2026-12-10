@@ -1,3 +1,5 @@
+import { escapeRegExp } from "../support/utils";
+
 // One-page checkout. Each section saves through its own AJAX call, so every
 // action waits for its request before the next step starts. After a
 // successful save the page also reloads the order summary in the background;
@@ -107,7 +109,7 @@ class CheckoutPage {
     // label: "Sub-Total", "Flat Shipping Rate", "Total", ...
     getSummaryTotal = (label) =>
         cy
-            .contains("#checkout-confirm tr", new RegExp(`^\\s*${label}:`))
+            .contains("#checkout-confirm tr", new RegExp(`^\\s*${escapeRegExp(label)}:`))
             .find("td")
             .last();
 
