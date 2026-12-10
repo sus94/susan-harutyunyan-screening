@@ -201,7 +201,7 @@ The Cypress jobs run on `ubuntu-latest`, which has Chrome preinstalled, with Nod
 
 **Secrets:** the three account secrets listed under [Credentials → UI tests](#ui-tests) are required.
 
-**Reports:** each Cypress job uploads the Mochawesome HTML report, failure screenshots and JUnit XML as an artifact (`cypress-smoke-report`, `cypress-regression-report`), kept for 14 days. Download it from the **Artifacts** section of the run's summary page and open `cypress/reports/html/index.html`. Videos are turned off in CI.
+**Reports:** each Cypress job writes a results table to the run's summary page: passed, failed and skipped tests per spec, and the name and error of each failed test, readable in the browser without downloading anything. The full Mochawesome HTML report, with a screenshot of each failure embedded, is uploaded as a single file (`cypress-smoke-report.html`, `cypress-regression-report.html`), not a zip, and kept for 14 days. The summary links to it; it opens in any browser. Videos are turned off in CI.
 
 **Setting it up on GitHub:**
 

@@ -17,9 +17,9 @@ export default defineConfig([
     // Base rules for every JS file
     js.configs.recommended,
 
-    // Node-side files (Cypress config, plugins) use CommonJS
+    // Node-side files (Cypress config, CI scripts) use CommonJS
     {
-        files: ["cypress.config.js"],
+        files: ["cypress.config.js", "scripts/**/*.js"],
         languageOptions: {
             sourceType: "commonjs",
             globals: globals.node,
