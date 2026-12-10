@@ -15,7 +15,7 @@ A comprehensive QA automation project demonstrating UI testing, REST API testing
 - **UI Automation:** Cypress, JavaScript, `@cypress/grep`, ESLint, Prettier
 - **API Automation:** Python, pytest, Requests
 - **Performance Testing:** k6
-- **Reporting:** Mochawesome, pytest-html
+- **Reporting:** Mochawesome and JUnit XML (UI), pytest-html (API), k6 text summary (performance)
 - **CI/CD:** GitLab CI/CD (UI tests only)
 
 ## Project Structure
@@ -25,7 +25,7 @@ A comprehensive QA automation project demonstrating UI testing, REST API testing
 | `ui-tests/`          | E-commerce UI automation, with its [test plan, test cases and bug reports](ui-tests/docs/) |
 | `api-tests/`         | REST API automation, with its [test cases and bug reports](api-tests/docs/)                |
 | `performance-tests/` | HTTP load test, its results and [analysis](performance-tests/README.md)                    |
-| `.gitlab-ci.yml`     | GitLab CI/CD pipeline                                                                      |
+| `.gitlab-ci.yml`     | GitLab CI/CD pipeline for the UI tests                                                     |
 
 ## Execution
 
@@ -35,7 +35,7 @@ These tests cover the [LambdaTest E-commerce Playground](https://ecommerce-playg
 
 **Requirements:**
 
-- Node.js 20.19 or newer, and npm
+- Node.js 22, 24 or 26+, and npm (the versions Cypress 16 supports)
 - Google Chrome, for `cy:run:chrome` (the default runs use Cypress's bundled Electron)
 - A registered account on the storefront (see [Credentials](#ui-tests))
 
@@ -51,12 +51,15 @@ cp cypress.env.example.json cypress.env.json   # then fill in the account detail
 | `npm test`                        | Headless run of the whole suite in Electron (same as `npm run cy:run`)                        |
 | `npm run cy:run:chrome`           | Headless run of the whole suite in Chrome                                                     |
 | `npm run cy:run:smoke`            | Only the `@smoke` tests (Critical-priority cases)                                             |
+| `npm run cy:run:regression`       | Every test except the `@smoke` ones                                                           |
 | `npm run cy:run:known-bugs`       | Only the `@known-bug` tests (see below)                                                       |
 | `npm run report:open`             | Open the Mochawesome HTML report (macOS; on Windows: `start cypress\reports\html\index.html`) |
 | `npm run lint` / `lint:fix`       | ESLint check / autofix                                                                        |
 | `npm run format:check` / `format` | Prettier check / rewrite                                                                      |
 
-**Known failures:** tests tagged `@known-bug` cover open defects and include the bug id in their title, e.g. `[BUG-001]`. They assert the correct behaviour, so they **fail until the defect is fixed**; a full run is expected to report them as failures. Run them on their own with `npm run cy:run:known-bugs` to check whether a defect has been fixed.
+`cy:run:smoke` and `cy:run:regression` together cover the whole suite. Each run writes a Mochawesome HTML report to `cypress/reports/html/` and JUnit XML to `cypress/results/`. A sample report from a full run is committed at [`reports/ui-test-report.html`](ui-tests/reports/ui-test-report.html).
+
+**Known failures:** tests tagged `@known-bug` cover open defects and include the bug id in their title, e.g. `[BUG-001]`. They assert the correct behaviour, so they **fail until the defect is fixed**, and a full run is expected to report them as failures. One of them, `TC-CART-001 [BUG-004]`, is also tagged `@smoke`, so the smoke run fails too. Run them on their own with `npm run cy:run:known-bugs` to check whether a defect has been fixed.
 
 **Documentation:**
 
@@ -72,7 +75,8 @@ cp cypress.env.example.json cypress.env.json   # then fill in the account detail
 | `cypress/pages/`    | Page objects, one per page of the storefront               |
 | `cypress/support/`  | Custom commands, helpers and global setup (grep, reporter) |
 | `cypress/fixtures/` | Test data: products and checkout details                   |
-| `cypress.config.js` | Base URL, timeouts, reporter and plugin setup              |
+| `cypress.config.js` | Base URL, timeouts, retries, reporters and plugin setup    |
+| `reports/`          | Sample HTML report from a full run                         |
 
 ### API tests (pytest)
 
@@ -138,10 +142,10 @@ A k6 load test in which 1000 virtual users open the [QuickPizza](https://quickpi
 Run from the repository root, because k6 resolves the output paths from the folder it is started in:
 
 ```bash
-k6 run --out csv=performance-tests/results/raw.csv performance-tests/load-test.js
+k6 run performance-tests/load-test.js
 ```
 
-Results are written to `performance-tests/results/`. The test design, results and analysis are in [performance-tests/README.md](performance-tests/README.md).
+The k6 summary is written to `performance-tests/results/summary.txt`, next to the captured HTTP/S responses in `responses.txt`. The test design, results and analysis are in [performance-tests/README.md](performance-tests/README.md).
 
 ## Credentials
 
@@ -167,7 +171,7 @@ Every test needs the key. Without it, pytest stops before running anything and s
 The UI tests need a registered account on the storefront, plus a second one for failed-login tests. Provide their details:
 
 - **Locally:** in `ui-tests/cypress.env.json`, copied from `cypress.env.example.json`. It is gitignored, so it is never committed.
-- **In CI:** as GitLab CI/CD variables set to _Masked_. A project Maintainer adds them under **Settings → CI/CD → Variables**.
+- **In CI:** as GitLab CI/CD variables set to _Masked_ but **not** _Protected_. Protected variables only reach protected branches, so merge request pipelines from feature branches would run without them. A project Maintainer adds them under **Settings → CI/CD → Variables**.
 
 | `cypress.env.json` key | CI/CD variable                | Purpose                                                                       |
 | ---------------------- | ----------------------------- | ----------------------------------------------------------------------------- |
@@ -179,18 +183,23 @@ The UI tests need a registered account on the storefront, plus a second one for 
 
 The pipeline is defined in [`.gitlab-ci.yml`](.gitlab-ci.yml) and covers the **UI tests only**. The API and performance tests are run locally.
 
-A pipeline starts on merge requests, pushes to `main`, scheduled pipelines and manual runs (**Build → Pipelines → Run pipeline**). On merge requests and pushes, the UI jobs run only if a file under `ui-tests/` or `.gitlab-ci.yml` changed; scheduled and manual pipelines always run them.
+A pipeline starts on merge requests, pushes to `main`, scheduled pipelines and manual runs (**Build → Pipelines → Run pipeline**). A push to a feature branch without an open merge request starts no pipeline, so open a (draft) MR to get CI feedback.
 
-| Job            | Stage | What it does                                                                             |
-| -------------- | ----- | ---------------------------------------------------------------------------------------- |
-| `ui:lint`      | lint  | ESLint (fails on warnings, e.g. a leftover `.only`) and Prettier check                   |
-| `ui:e2e`       | test  | Runs the whole Cypress suite in Chrome inside the `cypress/included` Docker image        |
-| `ui:e2e:cloud` | test  | _Optional:_ records the run to Cypress Cloud, splitting specs across 2 parallel machines |
+The suite is split into two builds: a fast **smoke** build for every change and a full **regression** build on a schedule.
 
-Because `ui:e2e` runs the whole suite, the `@known-bug` tests fail it until their defects are fixed (see [UI tests](#ui-tests-cypress)).
+| Job                   | Stage | Runs on                                                                                   | What it does                                                                        |
+| --------------------- | ----- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `ui:lint`             | lint  | MRs and pushes to `main` that change `ui-tests/` or `.gitlab-ci.yml`; manual pipelines    | ESLint (fails on warnings, e.g. a leftover `.only`) and Prettier check              |
+| `ui:smoke`            | test  | Same as `ui:lint`, plus scheduled pipelines                                               | Only the `@smoke` tests, in Chrome                                                  |
+| `ui:regression`       | test  | Scheduled pipelines; manual pipelines started with the variable `RUN_REGRESSION` = `true` | Every test except `@smoke`, in Chrome                                               |
+| `ui:regression:cloud` | test  | Same as `ui:regression`, when Cypress Cloud is configured                                 | _Optional:_ the regression run recorded to Cypress Cloud, replacing `ui:regression` |
+
+A scheduled pipeline therefore runs the whole suite (smoke + regression). To set one up, go to **Build → Pipeline schedules → New schedule**, target the default branch and use a cron such as `0 2 * * *` (nightly) or `0 2 * * 1` (weekly).
+
+The Cypress jobs run in the `cypress/included:16.5.0` Docker image. They share one `resource_group`, so two runs never use the storefront account at the same time, and a failed test is retried once in CI. The `@known-bug` tests fail both the smoke and the regression jobs until their defects are fixed (see [UI tests](#ui-tests-cypress)).
 
 **Variables:** the three account variables listed under [Credentials → UI tests](#ui-tests) are required.
 
-**Cypress Cloud (optional):** set `CYPRESS_RECORD_KEY` and `CYPRESS_PROJECT_ID`. The `ui:e2e:cloud` job is added to the pipeline only when `CYPRESS_RECORD_KEY` is set. On merge requests it is a manual job that may fail without blocking; on `main`, scheduled and manual pipelines it runs automatically.
+**Cypress Cloud (optional):** set both `CYPRESS_RECORD_KEY` and `CYPRESS_PROJECT_ID` (from Cypress Cloud → Project settings). `ui:regression:cloud` then replaces `ui:regression`. It runs on a single machine, without `--parallel`, because every test logs in with the same storefront account.
 
-**Reports:** each `ui:e2e` run uploads the Mochawesome HTML report, failure screenshots and videos as job artifacts, kept for 14 days. Open them from the MR widget (**Cypress HTML report**) or the job page (**Browse → ui-tests/cypress/reports/html/index.html**).
+**Reports:** each Cypress job uploads the Mochawesome HTML report and failure screenshots as job artifacts, kept for 14 days. Videos are turned off in CI. JUnit results appear in the MR **Tests** tab. Open the HTML report from the MR widget (**Cypress smoke report**) or from the job page (**Browse → ui-tests/cypress/reports/html/index.html**).

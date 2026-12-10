@@ -1,0 +1,60 @@
+### 1. GET / (homepage)
+HTTP/2 200 
+date: Tue, 08 Dec 2026 06:12:45 GMT
+content-type: text/html; charset=utf-8
+content-length: 2847
+set-cookie: AWSALB=NjWpGvp1QzafN7nPCTbuNNnMi93BwOixM7JciYGekhY9afl5uOOHYoA3xcsO0guHxg323PLiw/x6f90wu5Tgvj1tr9Cl50ODNZg/X/4SpkyEaFEweoNXC7WGoOn3; Expires=Tue, 15 Dec 2026 06:12:45 GMT; Path=/
+set-cookie: AWSALBCORS=NjWpGvp1QzafN7nPCTbuNNnMi93BwOixM7JciYGekhY9afl5uOOHYoA3xcsO0guHxg323PLiw/x6f90wu5Tgvj1tr9Cl50ODNZg/X/4SpkyEaFEweoNXC7WGoOn3; Expires=Tue, 15 Dec 2026 06:12:45 GMT; Path=/; SameSite=None; Secure
+accept-ranges: bytes
+vary: Origin
+
+status=200 http=2 ip=3.129.116.110 dns=0.095174s tcp=0.251439s tls=0.410084s ttfb=0.568163s total=0.568401s size=2847B
+### 2. GET http:// (plain HTTP, port 80)
+curl: (28) Failed to connect to quickpizza.grafana.com port 80 after 5005 ms: Timeout was reached
+status=000 http=0 ip= dns=0.003447s tcp=0.000000s tls=0.000000s ttfb=0.000000s total=5.005260s size=0B
+### 3. GET /does-not-exist
+HTTP/2 404 
+date: Tue, 08 Dec 2026 06:12:51 GMT
+content-type: text/plain; charset=utf-8
+content-length: 19
+set-cookie: AWSALB=XZ1YyIoHF4CuzkazpIZGU5bRnyicV/6me56qoYwH8ypJoxoF+hDB7GBWILoGCHMQXARuTp54eEkXETiu9QdXeIhyfVKpKuwS5OSjtpRoT7eg2nkGi1tgEgUVNOS8; Expires=Tue, 15 Dec 2026 06:12:51 GMT; Path=/
+set-cookie: AWSALBCORS=XZ1YyIoHF4CuzkazpIZGU5bRnyicV/6me56qoYwH8ypJoxoF+hDB7GBWILoGCHMQXARuTp54eEkXETiu9QdXeIhyfVKpKuwS5OSjtpRoT7eg2nkGi1tgEgUVNOS8; Expires=Tue, 15 Dec 2026 06:12:51 GMT; Path=/; SameSite=None; Secure
+vary: Origin
+x-content-type-options: nosniff
+
+404 page not found
+status=404 http=2 ip=3.129.116.110 dns=0.003387s tcp=0.163342s tls=0.327530s ttfb=0.489046s total=0.489157s size=19B
+
+### 4. GET /images/pizza.png (static asset)
+HTTP/2 200 
+date: Tue, 08 Dec 2026 06:12:51 GMT
+content-type: image/png
+content-length: 25156
+set-cookie: AWSALB=M3kTiwqfC61rFRxsfmt3pAag0IBL920lGMfhFJ7IAl7Em3nLycQLAJ87SIF1giieoW6AK/81FF8VWfCboGhFcn5/TPup4sJnN0WGSQ+V9IEsYKJOfYiK5F0haRBc; Expires=Tue, 15 Dec 2026 06:12:51 GMT; Path=/
+set-cookie: AWSALBCORS=M3kTiwqfC61rFRxsfmt3pAag0IBL920lGMfhFJ7IAl7Em3nLycQLAJ87SIF1giieoW6AK/81FF8VWfCboGhFcn5/TPup4sJnN0WGSQ+V9IEsYKJOfYiK5F0haRBc; Expires=Tue, 15 Dec 2026 06:12:51 GMT; Path=/; SameSite=None; Secure
+accept-ranges: bytes
+vary: Origin
+
+status=200 http=2 ip=3.129.116.110 dns=0.003745s tcp=0.159068s tls=0.321193s ttfb=0.479030s total=0.636953s size=25156B
+### 5. GET JS bundle
+HTTP/2 200 
+date: Tue, 08 Dec 2026 06:12:52 GMT
+content-type: text/javascript; charset=utf-8
+content-length: 83
+set-cookie: AWSALB=eENFaPtoPw62Lg+CGARrNuZcEgS2r6wCLynDewNORO5WvY+XIYmQPHBc/yS1zsAzYbLNcPPIubO+DkOCMs+3uUxd9RLNzNB7OPBd1L9zAoO9WCFTb+T39jH/3CJL; Expires=Tue, 15 Dec 2026 06:12:52 GMT; Path=/
+set-cookie: AWSALBCORS=eENFaPtoPw62Lg+CGARrNuZcEgS2r6wCLynDewNORO5WvY+XIYmQPHBc/yS1zsAzYbLNcPPIubO+DkOCMs+3uUxd9RLNzNB7OPBd1L9zAoO9WCFTb+T39jH/3CJL; Expires=Tue, 15 Dec 2026 06:12:52 GMT; Path=/; SameSite=None; Secure
+accept-ranges: bytes
+vary: Origin
+
+status=200 http=2 ip=3.129.116.110 dns=0.002944s tcp=0.165009s tls=0.326437s ttfb=0.490568s total=0.490913s size=83B
+### 6. POST /api/pizza without auth
+HTTP/2 401 
+date: Tue, 08 Dec 2026 06:12:53 GMT
+content-type: application/json
+content-length: 34
+set-cookie: AWSALB=V3hFtvD12KpLEhOEZy4pXzwzEhAG5BBVAa9pLoEK4rqZ4NtXcj/5f3dmShPvW7c8d1Ly5U5N3DgoRZ5IWTup5qY1DyzZqabKDgDmwJ6qNf+vUa9Zlc0dqetHNjU4; Expires=Tue, 15 Dec 2026 06:12:52 GMT; Path=/
+set-cookie: AWSALBCORS=V3hFtvD12KpLEhOEZy4pXzwzEhAG5BBVAa9pLoEK4rqZ4NtXcj/5f3dmShPvW7c8d1Ly5U5N3DgoRZ5IWTup5qY1DyzZqabKDgDmwJ6qNf+vUa9Zlc0dqetHNjU4; Expires=Tue, 15 Dec 2026 06:12:52 GMT; Path=/; SameSite=None; Secure
+vary: Origin
+
+{"error":"authentication failed"}
+status=401 http=2 ip=3.129.116.110 dns=0.003603s tcp=0.162481s tls=0.326539s ttfb=0.694077s total=0.694172s size=34B

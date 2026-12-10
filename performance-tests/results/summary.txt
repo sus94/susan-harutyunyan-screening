@@ -1,0 +1,51 @@
+     ✓ status is 200
+     ✓ content-type is HTML
+     ✓ page contains the app name
+
+     checks.........................: 100.00% ✓ 3135      ✗ 0     
+     data_received..................: 8.8 MB  160 kB/s
+     data_sent......................: 1.9 MB  35 kB/s
+     full_baseline..................: min=479.48ms avg=494.05ms med=484.61ms p(90)=490.46ms p(95)=531.72ms max=625.28ms
+     full_load......................: min=472.72ms avg=481.8ms  med=481.46ms p(90)=487.75ms p(95)=489.62ms max=511.3ms 
+     full_probe.....................: min=476.6ms  avg=482.34ms med=482.43ms p(90)=486.89ms p(95)=487.36ms max=487.58ms
+     full_recovery..................: min=479.71ms avg=485.7ms  med=485.36ms p(90)=491.33ms p(95)=492.19ms max=492.81ms
+   ✓ homepage_errors................: 0.00%   ✓ 0         ✗ 1045  
+     http_req_blocked...............: min=313.67ms avg=321.73ms med=321.33ms p(90)=325.34ms p(95)=327.41ms max=464.44ms
+     http_req_connecting............: min=155.18ms avg=158.43ms med=158.27ms p(90)=160.37ms p(95)=161.21ms max=181.7ms 
+     http_req_duration..............: min=155.72ms avg=160.3ms  med=159.96ms p(90)=163.05ms p(95)=163.93ms max=181.71ms
+       { expected_response:true }...: min=155.72ms avg=160.3ms  med=159.96ms p(90)=163.05ms p(95)=163.93ms max=181.71ms
+     http_req_failed................: 0.00%   ✓ 0         ✗ 1045  
+     http_req_receiving.............: min=16µs     avg=102.46µs med=45µs     p(90)=103.6µs  p(95)=267.39µs max=5.56ms  
+     http_req_sending...............: min=12µs     avg=41.76µs  med=38µs     p(90)=64µs     p(95)=73µs     max=169µs   
+     http_req_tls_handshaking.......: min=158.24ms avg=163.07ms med=162.83ms p(90)=165.47ms p(95)=166.4ms  max=181.36ms
+     http_req_waiting...............: min=155.36ms avg=160.16ms med=159.83ms p(90)=162.9ms  p(95)=163.85ms max=181.59ms
+     http_reqs......................: 1045    18.999476/s
+     iteration_duration.............: min=472.99ms avg=482.38ms med=481.91ms p(90)=488.2ms  p(95)=490.12ms max=629.92ms
+     iterations.....................: 1045    18.999476/s
+     rt_baseline....................: min=158.1ms  avg=160.3ms  med=160.16ms p(90)=161.47ms p(95)=163.35ms max=166.9ms 
+   ✓ rt_load........................: min=155.72ms avg=160.32ms med=159.96ms p(90)=163.1ms  p(95)=163.98ms max=181.71ms
+   ✓ rt_probe.......................: min=157.38ms avg=160.23ms med=160.11ms p(90)=162.14ms p(95)=162.16ms max=162.19ms
+     rt_recovery....................: min=158.11ms avg=159.53ms med=159.22ms p(90)=160.78ms p(95)=161.64ms max=162.58ms
+     visits_baseline................: 15      0.27272/s
+     visits_load....................: 1000    18.181317/s
+     visits_probe...................: 15      0.27272/s
+     visits_recovery................: 15      0.27272/s
+     vus............................: 0       min=0       max=33  
+     vus_max........................: 1006    min=1006    max=1006
+HOMEPAGE RESPONSE TIME BY PHASE (server response: request sent -> last byte received)
+Phase                          visits      min      avg      med      p95      max
+----------------------------------------------------------------------------------
+Before load (single user)          15   158 ms   160 ms   160 ms   163 ms   167 ms
+During load (single user)          15   157 ms   160 ms   160 ms   162 ms   162 ms
+During load (all 1000 users)     1000   156 ms   160 ms   160 ms   164 ms   182 ms
+After load (single user)           15   158 ms   160 ms   159 ms   162 ms   163 ms
+
+FULL VISIT TIME BY PHASE (adds DNS lookup, TCP connect and TLS handshake)
+Phase                          visits      min      avg      med      p95      max
+----------------------------------------------------------------------------------
+Before load (single user)          15   479 ms   494 ms   485 ms   532 ms   625 ms
+During load (single user)          15   477 ms   482 ms   482 ms   487 ms   488 ms
+During load (all 1000 users)     1000   473 ms   482 ms   481 ms   490 ms   511 ms
+After load (single user)           15   480 ms   486 ms   485 ms   492 ms   493 ms
+
+Error rate: 0.00%
