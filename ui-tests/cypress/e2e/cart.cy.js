@@ -39,7 +39,7 @@ describe("Shopping cart", () => {
     };
 
     describe("Guest user", () => {
-        it("TC-CART-001: should add a product to the cart with correct name, price and quantity @smoke", () => {
+        it("TC-CART-001a: should add a product to the cart with correct name, price and quantity @smoke", () => {
             addFromSearchResults(iphone, "iphonePrice");
             cartPage.visit();
 
@@ -54,7 +54,7 @@ describe("Shopping cart", () => {
         });
 
         // Known defect BUG-004: the header cart counter stays at 0.
-        it("TC-CART-001: should update the header cart counter after adding a product [BUG-004] @known-bug @smoke", () => {
+        it("TC-CART-001b: should update the header cart counter after adding a product [BUG-004] @known-bug @smoke", () => {
             productPage.visit(iphone.id);
             productPage.addToCart(2);
             productPage.getSuccessAlert().should("be.visible");
