@@ -122,17 +122,23 @@ These tests cover the [OpenWeatherMap Weather Stations API v3.0](https://openwea
 
 ### Performance tests (k6)
 
-A k6 load test in which 1000 virtual users open the [QuickPizza](https://quickpizza.grafana.com) homepage within 15 seconds, measuring response time before, during and after the load. QuickPizza is a demo application Grafana Labs hosts for load-testing practice.
+A k6 load test over HTTPS in which 1000 users visit the [QuickPizza](https://quickpizza.grafana.com) homepage within 15 seconds, measuring response time before, during and after the load. QuickPizza is a demo application Grafana Labs hosts for load-testing practice.
 
 **Requirements:** [k6](https://grafana.com/docs/k6/latest/set-up/install-k6/). No credentials are needed.
 
-Run from the repository root, because k6 resolves the output paths from the folder it is started in:
+Run from the repository root, because k6 resolves the output path from the folder it is started in:
 
 ```bash
-k6 run --out csv=performance-tests/results/raw.csv performance-tests/load-test.js
+k6 run performance-tests/load-test.js
 ```
 
-Results are written to `performance-tests/results/`. The test design, results and analysis are in [performance-tests/README.md](performance-tests/README.md).
+The run takes about 55 seconds. It fails if more than 1% of visits fail, or if the p95 response time goes over 1 s, either for the 1000 users or for a single visitor measured during the load.
+
+**Documentation:**
+
+- [Test design, results and analysis](performance-tests/README.md)
+- [k6 summary of the run](performance-tests/results/summary.txt): rewritten on every run
+- [Captured HTTP/S responses](performance-tests/results/responses.txt): the responses analysed in the README
 
 ## Credentials
 
