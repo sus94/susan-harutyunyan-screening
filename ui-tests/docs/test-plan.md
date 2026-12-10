@@ -73,7 +73,7 @@ The following approach will be used:
 5. Automate suitable functional test cases using Cypress.
 6. Execute automated tests independently and as a complete suite.
 7. Generate HTML execution reports.
-8. Integrate the test suite into GitLab CI/CD.
+8. Integrate the test suite into GitHub Actions CI.
 
 The automation framework will use the Page Object Model to separate test logic from page-specific interactions.
 
@@ -88,7 +88,7 @@ The automation framework will use the Page Object Model to separate test logic f
 | Test reporting        | Mochawesome                      |
 | Version control       | Git                              |
 | Repository hosting    | GitLab                           |
-| CI/CD                 | GitLab CI/CD                     |
+| CI/CD                 | GitHub Actions                   |
 | Execution environment | Local and CI pipeline            |
 
 ## 5. Test Data
@@ -150,5 +150,5 @@ Testing will be considered complete when:
 - Cypress automated test suite.
 - HTML execution reports.
 - Defect reports.
-- GitLab CI/CD configuration.
+- GitHub Actions workflow.
 - Project README with execution instructions.

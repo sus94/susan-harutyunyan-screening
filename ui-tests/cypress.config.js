@@ -55,7 +55,7 @@ module.exports = defineConfig({
         },
     },
 
-    // Mochawesome HTML report for people, JUnit XML for the GitLab MR test widget.
+    // Mochawesome HTML report for people, JUnit XML for CI tooling.
     reporter: "cypress-multi-reporters",
 
     reporterOptions: {

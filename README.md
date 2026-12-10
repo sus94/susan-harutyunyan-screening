@@ -8,7 +8,7 @@ A comprehensive QA automation project demonstrating UI testing, REST API testing
 | [API tests](#api-tests-pytest)             | [OpenWeatherMap Weather Stations API v3.0](https://openweathermap.org/stations) | Python, pytest      | No         |
 | [Performance tests](#performance-tests-k6) | [QuickPizza](https://quickpizza.grafana.com) homepage                           | k6                  | No         |
 
-**Contents:** [Technology Stack](#technology-stack) · [Project Structure](#project-structure) · [Execution](#execution) · [Credentials](#credentials) · [Continuous Integration](#continuous-integration-gitlab-cicd)
+**Contents:** [Technology Stack](#technology-stack) · [Project Structure](#project-structure) · [Execution](#execution) · [Credentials](#credentials) · [Continuous Integration](#continuous-integration)
 
 ## Technology Stack
 
@@ -16,7 +16,7 @@ A comprehensive QA automation project demonstrating UI testing, REST API testing
 - **API Automation:** Python, pytest, Requests
 - **Performance Testing:** k6
 - **Reporting:** Mochawesome and JUnit XML (UI), pytest-html (API), k6 text summary (performance)
-- **CI/CD:** GitLab CI/CD (UI tests only)
+- **CI/CD:** GitHub Actions (UI tests only)
 
 ## Project Structure
 
@@ -25,7 +25,7 @@ A comprehensive QA automation project demonstrating UI testing, REST API testing
 | `ui-tests/`          | E-commerce UI automation, with its [test plan, test cases and bug reports](ui-tests/docs/) |
 | `api-tests/`         | REST API automation, with its [test cases and bug reports](api-tests/docs/)                |
 | `performance-tests/` | HTTP load test, its results and [analysis](performance-tests/README.md)                    |
-| `.gitlab-ci.yml`     | GitLab CI/CD pipeline for the UI tests                                                     |
+| `.github/workflows/` | GitHub Actions workflow for the UI tests                                                   |
 
 ## Execution
 
@@ -171,35 +171,45 @@ Every test needs the key. Without it, pytest stops before running anything and s
 The UI tests need a registered account on the storefront, plus a second one for failed-login tests. Provide their details:
 
 - **Locally:** in `ui-tests/cypress.env.json`, copied from `cypress.env.example.json`. It is gitignored, so it is never committed.
-- **In CI:** as GitLab CI/CD variables set to _Masked_ but **not** _Protected_. Protected variables only reach protected branches, so merge request pipelines from feature branches would run without them. A project Maintainer adds them under **Settings → CI/CD → Variables**.
+- **In CI:** as repository secrets, under **Settings → Secrets and variables → Actions → New repository secret**.
 
-| `cypress.env.json` key | CI/CD variable                | Purpose                                                                       |
+| `cypress.env.json` key | GitHub secret                 | Purpose                                                                       |
 | ---------------------- | ----------------------------- | ----------------------------------------------------------------------------- |
 | `username`             | `CYPRESS_USER_EMAIL`          | Email of the account most tests log in with                                   |
 | `password`             | `CYPRESS_USER_PASSWORD`       | Its password                                                                  |
 | `negativeUsername`     | `CYPRESS_NEGATIVE_USER_EMAIL` | A separate account for failed-login tests, so lockouts never hit the main one |
 
-## Continuous Integration (GitLab CI/CD)
+## Continuous Integration
 
-The pipeline is defined in [`.gitlab-ci.yml`](.gitlab-ci.yml) and covers the **UI tests only**. The API and performance tests are run locally.
+CI covers the **UI tests only**. The API and performance tests are run locally.
 
-A pipeline starts on merge requests, pushes to `main`, scheduled pipelines and manual runs (**Build → Pipelines → Run pipeline**). A push to a feature branch without an open merge request starts no pipeline, so open a (draft) MR to get CI feedback.
+### GitHub Actions
 
-The suite is split into two builds: a fast **smoke** build for every change and a full **regression** build on a schedule.
+CI runs on GitHub Actions, on GitHub's free hosted runners. The workflow is [`.github/workflows/ui-tests.yml`](.github/workflows/ui-tests.yml).
 
-| Job                   | Stage | Runs on                                                                                   | What it does                                                                        |
-| --------------------- | ----- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `ui:lint`             | lint  | MRs and pushes to `main` that change `ui-tests/` or `.gitlab-ci.yml`; manual pipelines    | ESLint (fails on warnings, e.g. a leftover `.only`) and Prettier check              |
-| `ui:smoke`            | test  | Same as `ui:lint`, plus scheduled pipelines                                               | Only the `@smoke` tests, without `@known-bug`, in Chrome                            |
-| `ui:regression`       | test  | Scheduled pipelines; manual pipelines started with the variable `RUN_REGRESSION` = `true` | Every test except `@smoke` and `@known-bug`, in Chrome                              |
-| `ui:regression:cloud` | test  | Same as `ui:regression`, when Cypress Cloud is configured                                 | _Optional:_ the regression run recorded to Cypress Cloud, replacing `ui:regression` |
+| Job          | Runs on                                                                                           | What it does                                                           |
+| ------------ | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `lint`       | Every run                                                                                         | ESLint (fails on warnings, e.g. a leftover `.only`) and Prettier check |
+| `smoke`      | Pull requests and pushes to `main` that change `ui-tests/` or the workflow; schedule; manual runs | Only the `@smoke` tests, without `@known-bug`, in Chrome               |
+| `regression` | The weekly schedule (Monday 02:00 UTC); manual runs with **Also run regression** ticked           | Every test except `@smoke` and `@known-bug`, in Chrome                 |
 
-A scheduled pipeline therefore runs the whole suite (smoke + regression) except the `@known-bug` tests. To set one up, go to **Build → Pipeline schedules → New schedule**, target the default branch and use a cron such as `0 2 * * *` (nightly) or `0 2 * * 1` (weekly).
+A scheduled run therefore runs the whole suite (smoke + regression) except the `@known-bug` tests. The schedule is weekly rather than nightly to stay inside the free Actions minutes of a private repository; change the `cron` in the workflow to run it more often.
 
-The Cypress jobs run in the `cypress/included:16.5.0` Docker image. They share one `resource_group`, so two runs never use the storefront account at the same time, and a failed test is retried once in CI. The `@known-bug` tests do not run in CI: they fail until their defects are fixed, and would keep every pipeline red (see [UI tests](#ui-tests-cypress)).
+**Running it by hand:** **Actions → UI tests → Run workflow**. Tick **Also run regression** for the full suite.
 
-**Variables:** the three account variables listed under [Credentials → UI tests](#ui-tests) are required.
+The Cypress jobs run on `ubuntu-latest`, which has Chrome preinstalled, with Node 24. They share one concurrency group, `storefront-account`, so two runs never use the storefront account at the same time: regression waits for smoke, and runs even if smoke failed. A failed test is retried once in CI. A newer push to the same branch or pull request cancels a run still in progress.
 
-**Cypress Cloud (optional):** set both `CYPRESS_RECORD_KEY` and `CYPRESS_PROJECT_ID` (from Cypress Cloud → Project settings). `ui:regression:cloud` then replaces `ui:regression`. It runs on a single machine, without `--parallel`, because every test logs in with the same storefront account.
+**Secrets:** the three account secrets listed under [Credentials → UI tests](#ui-tests) are required.
 
-**Reports:** each Cypress job uploads the Mochawesome HTML report and failure screenshots as job artifacts, kept for 14 days. Videos are turned off in CI. JUnit results appear in the MR **Tests** tab. Open the HTML report from the MR widget (**Cypress smoke report**) or from the job page (**Browse → ui-tests/cypress/reports/html/index.html**).
+**Reports:** each Cypress job uploads the Mochawesome HTML report, failure screenshots and JUnit XML as an artifact (`cypress-smoke-report`, `cypress-regression-report`), kept for 14 days. Download it from the **Artifacts** section of the run's summary page and open `cypress/reports/html/index.html`. Videos are turned off in CI.
+
+**Setting it up on GitHub:**
+
+1. Create an empty **private** repository on GitHub (no README, `.gitignore` or license).
+2. Push this repository to it:
+   ```bash
+   git remote add github git@github.com:<your-user>/<repo>.git
+   git push github main
+   ```
+3. Add the three secrets (see [Credentials → UI tests](#ui-tests)).
+4. Start a run from **Actions → UI tests → Run workflow**. The first push only starts a run if it changes `ui-tests/` or the workflow.

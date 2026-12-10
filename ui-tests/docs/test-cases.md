@@ -781,4 +781,4 @@ All 8 failures are expected: each test is tagged `@known-bug` and checks for a d
 
 Details of each defect are in the [bug reports](bug-reports.md). To run only these tests: `npm run cy:run:known-bugs`.
 
-**Full report:** [ui-test-report.html](../reports/ui-test-report.html). GitLab shows HTML files as source code, so download the file (**Download** button on the file page) and open it in a browser. The report is a single self-contained file that includes the screenshot of each failure.
+**Full report:** [ui-test-report.html](../reports/ui-test-report.html). The report is a single self-contained file that includes the screenshot of each failure.
