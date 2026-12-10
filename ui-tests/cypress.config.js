@@ -7,6 +7,23 @@ module.exports = defineConfig({
         supportFile: "cypress/support/e2e.js",
 
         setupNodeEvents(on, config) {
+            // Fail fast with a clear message instead of a type(undefined) error
+            // deep inside the first test that logs in.
+            const requiredEnv = {
+                username: "CYPRESS_USER_EMAIL",
+                password: "CYPRESS_USER_PASSWORD",
+                negativeUsername: "CYPRESS_NEGATIVE_USER_EMAIL",
+            };
+            const missing = Object.entries(requiredEnv).filter(([key]) => !config.env[key]);
+            if (missing.length) {
+                throw new Error(
+                    "Missing test account credentials: " +
+                        missing.map(([key, envVar]) => `${key} (${envVar})`).join(", ") +
+                        ". Set them in cypress.env.json (see cypress.env.example.json) " +
+                        "or as environment variables.",
+                );
+            }
+
             require("cypress-mochawesome-reporter/plugin")(on);
             const { plugin: cypressGrepPlugin } = require("@cypress/grep/plugin");
             cypressGrepPlugin(config);
