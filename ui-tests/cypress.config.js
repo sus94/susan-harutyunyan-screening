@@ -31,18 +31,27 @@ module.exports = defineConfig({
         pageLoadTimeout: 30000,
 
         retries: {
-            runMode: 0,
+            // One retry in CI absorbs blips from the third-party storefront;
+            // none locally, so flaky tests stay visible while developing.
+            runMode: process.env.CI ? 1 : 0,
             openMode: 0,
         },
     },
 
-    reporter: "cypress-mochawesome-reporter",
+    // Mochawesome HTML report for people, JUnit XML for the GitLab MR test widget.
+    reporter: "cypress-multi-reporters",
 
     reporterOptions: {
-        charts: true,
-        reportPageTitle: "Toptal QA Automation Test Report",
-        embeddedScreenshots: true,
-        inlineAssets: true,
-        saveAllAttempts: false,
+        reporterEnabled: "cypress-mochawesome-reporter, mocha-junit-reporter",
+        cypressMochawesomeReporterReporterOptions: {
+            charts: true,
+            reportPageTitle: "Toptal QA Automation Test Report",
+            embeddedScreenshots: true,
+            inlineAssets: true,
+            saveAllAttempts: false,
+        },
+        mochaJunitReporterReporterOptions: {
+            mochaFile: "cypress/results/junit-[hash].xml",
+        },
     },
 });
