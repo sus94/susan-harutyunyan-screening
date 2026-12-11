@@ -22,7 +22,7 @@ def test_request_without_valid_key_returns_401(request, which, call):
     """TC-API-022"""
     response = call(request.getfixturevalue(which))
 
-    assert response.status_code == 404, describe(response)
+    assert response.status_code == 401, describe(response)
     assert response.json()["cod"] == 401
 
 
