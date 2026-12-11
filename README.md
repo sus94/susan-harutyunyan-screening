@@ -17,7 +17,7 @@ A comprehensive QA automation project demonstrating UI testing, REST API testing
 - **UI Automation:** Cypress, JavaScript, `@cypress/grep`, ESLint, Prettier
 - **API Automation:** Python, pytest, Requests
 - **Performance Testing:** k6
-- **Reporting:** Mochawesome and JUnit XML (UI), pytest-html (API), k6 text summary (performance)
+- **Reporting:** Mochawesome and JUnit XML, plus Cypress Cloud (UI), pytest-html (API), k6 text summary (performance)
 - **CI/CD:** GitHub Actions (UI tests only)
 
 ## Project Structure
@@ -60,6 +60,15 @@ cp cypress.env.example.json cypress.env.json   # then fill in the account detail
 | `npm run format:check` / `format` | Prettier check / rewrite                                                                      |
 
 `cy:run:smoke`, `cy:run:regression` and `cy:run:known-bugs` together cover the whole suite. Each run writes a Mochawesome HTML report to `cypress/reports/html/` and JUnit XML to `cypress/results/`. A sample report from a full run is committed at [`reports/ui-test-report.html`](ui-tests/reports/ui-test-report.html).
+
+**Cypress Cloud:** the project is connected to [Cypress Cloud](https://cloud.cypress.io) (`projectId` in `cypress.config.js`). To record a local run there, set the project's record key and add `--record` to any run command:
+
+```bash
+export CYPRESS_RECORD_KEY=<record key>   # from the project's settings in Cypress Cloud
+npm run cy:run:smoke -- --record
+```
+
+Runs without `--record` stay local, as before. CI records its runs automatically when the key is set (see [Cypress Cloud in CI](#cypress-cloud)).
 
 **Known failures:** tests tagged `@known-bug` cover open defects and include the bug id in their title, e.g. `[BUG-001]`. They assert the correct behaviour, so they **fail until the defect is fixed**, and a full run (`npm test`) is expected to report them as failures. They are left out of the smoke and regression runs, and so out of CI, so that a red pipeline always means a new failure. Run them on their own with `npm run cy:run:known-bugs` to check whether a defect has been fixed; once it is, remove the `@known-bug` tag and the test joins smoke or regression again (`TC-CART-001b [BUG-004]` is already tagged `@smoke` for that).
 
@@ -181,6 +190,8 @@ The UI tests need a registered account on the storefront, plus a second one for 
 | `password`             | `CYPRESS_USER_PASSWORD`       | Its password                                                                  |
 | `negativeUsername`     | `CYPRESS_NEGATIVE_USER_EMAIL` | A separate account for failed-login tests, so lockouts never hit the main one |
 
+Recording to Cypress Cloud also needs the project's record key, `CYPRESS_RECORD_KEY`. It is optional, and it is never put in `cypress.env.json` or committed: export it in your shell for local runs, and add it as a repository secret for CI.
+
 ## Continuous Integration
 
 CI covers the **UI tests only**. The API and performance tests are run locally.
@@ -200,9 +211,15 @@ Both are scheduled weekly (Monday 02:00 UTC), so together they run the whole sui
 
 The Cypress jobs run on `ubuntu-latest`, which has Chrome preinstalled, with Node 24. They share one concurrency group, `storefront-account`, across both workflows, so two runs never use the storefront account at the same time: a run started while another is using the account waits for it. A failed test is retried once in CI. A newer push to the same branch or pull request cancels a smoke run still in progress.
 
-**Secrets:** the three account secrets listed under [Credentials → UI tests](#ui-tests) are required.
+**Secrets:** the three account secrets listed under [Credentials → UI tests](#ui-tests) are required. `CYPRESS_RECORD_KEY` is optional (see below).
 
 **Reports:** each Cypress job writes a results table to the run's summary page: passed, failed and skipped tests per spec, and the name and error of each failed test, readable in the browser without downloading anything. The full Mochawesome HTML report, with a screenshot of each failure embedded, is uploaded as a single file (`cypress-smoke-report.html`, `cypress-regression-report.html`), not a zip, and kept for 14 days. The summary links to it; it opens in any browser. Videos are turned off in CI.
+
+### Cypress Cloud
+
+When the `CYPRESS_RECORD_KEY` secret is set, both Cypress jobs also record their runs to [Cypress Cloud](https://cloud.cypress.io), tagged `smoke` or `regression`, so the run history, failures and screenshots of every CI build can be browsed in one place. The Cypress step's log links to each recorded run. Without the secret, the jobs run exactly as before and record nothing. CI runs have no videos in Cypress Cloud, because videos are turned off in CI.
+
+Recorded test results count against the Cypress Cloud plan's monthly limit; the free plan has a cap, so check it before running the suites more often.
 
 **Setting it up on GitHub:**
 
@@ -212,5 +229,5 @@ The Cypress jobs run on `ubuntu-latest`, which has Chrome preinstalled, with Nod
    git remote add github git@github.com:<your-user>/<repo>.git
    git push github main
    ```
-3. Add the three secrets (see [Credentials → UI tests](#ui-tests)).
+3. Add the three secrets (see [Credentials → UI tests](#ui-tests)), and `CYPRESS_RECORD_KEY` to record runs to Cypress Cloud.
 4. Start a run from **Actions → UI smoke tests** (or **UI regression tests**) **→ Run workflow**. The first push only starts a smoke run if it changes `ui-tests/` or the smoke workflow.
