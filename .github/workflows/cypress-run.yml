@@ -11,6 +11,7 @@
 #   CYPRESS_USER_EMAIL           – registered storefront account used by most UI tests
 #   CYPRESS_USER_PASSWORD        – its password
 #   CYPRESS_NEGATIVE_USER_EMAIL  – separate account used by failed-login tests
+#   CYPRESS_RECORD_KEY           – optional; records runs to Cypress Cloud when set
 
 name: Cypress run
 
@@ -77,6 +78,7 @@ jobs:
             CYPRESS_USER_EMAIL: ${{ secrets.CYPRESS_USER_EMAIL }}
             CYPRESS_USER_PASSWORD: ${{ secrets.CYPRESS_USER_PASSWORD }}
             CYPRESS_NEGATIVE_USER_EMAIL: ${{ secrets.CYPRESS_NEGATIVE_USER_EMAIL }}
+            CYPRESS_RECORD_KEY: ${{ secrets.CYPRESS_RECORD_KEY }}
             # The test summary and the HTML report (with screenshots) are enough to debug a failure.
             CYPRESS_VIDEO: "false"
         steps:
@@ -93,8 +95,15 @@ jobs:
                   key: cypress-${{ runner.os }}-${{ hashFiles('ui-tests/package-lock.json') }}
             - run: npm ci --no-audit --no-fund
             # Chrome is preinstalled on GitHub's ubuntu-latest runners.
+            # Records to Cypress Cloud (projectId in cypress.config.js) when the
+            # CYPRESS_RECORD_KEY secret is set; without it the run is local-only.
             - name: Run Cypress
-              run: npm run "cy:run:${{ inputs.suite }}" -- --browser chrome
+              run: |
+                  RECORD_ARGS=()
+                  if [ -n "$CYPRESS_RECORD_KEY" ]; then
+                      RECORD_ARGS=(--record --tag "${{ inputs.suite }}")
+                  fi
+                  npm run "cy:run:${{ inputs.suite }}" -- --browser chrome "${RECORD_ARGS[@]}"
             # The Mochawesome report is one self-contained file (screenshots
             # embedded), so it is uploaded as-is instead of as a zip.
             - name: Name the HTML report

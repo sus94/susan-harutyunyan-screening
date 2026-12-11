@@ -1,6 +1,8 @@
 const { defineConfig } = require("cypress");
 
 module.exports = defineConfig({
+    projectId: "2apca8",
+
     e2e: {
         baseUrl: "https://ecommerce-playground.lambdatest.io",
         specPattern: "cypress/e2e/**/*.cy.js",
