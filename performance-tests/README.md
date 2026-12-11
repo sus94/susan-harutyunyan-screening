@@ -86,7 +86,7 @@ The `constant-arrival-rate` executor starts new users on a fixed schedule, **wha
 
 1000 users ÷ 15 s = 66.7 per second, written as 200 every 3 s so the count is exact. The duration is 14.999 s because an iteration due at exactly 15.000 s would be visit number 1001. The result shows `visits_load: 1000`.
 
-"1000 users" here means 1000 **arrivals** over 15 s, not 1000 users connected at the same moment. Each visit takes about 0.5 s, so about 33 users are active at any moment (66.7 arrivals/s × ~0.48 s). The run peaked at 34 active VUs. This matches how real traffic works: visitors arrive, load the page and leave. Starting 1000 users in the same instant would test a different scenario (a spike), not "1000 visits in 15 seconds".
+"1000 users" here means 1000 **arrivals** over 15 s, not 1000 users connected at the same moment. Each visit takes about 0.5 s, so about 33 users are active at any moment (66.7 arrivals/s × ~0.48 s). The run peaked at 33 active VUs. This matches how real traffic works: visitors arrive, load the page and leave. Starting 1000 users in the same instant would test a different scenario (a spike), not "1000 visits in 15 seconds".
 
 ### Metrics
 
@@ -102,7 +102,7 @@ The `constant-arrival-rate` executor starts new users on a fixed schedule, **wha
 |---|---|---|
 | `homepage_errors: rate<0.01` | Fewer than 1% of visits fail | ✅ 0.00% |
 | `rt_load: p(95)<1000` | 95% of the 1000 visits get a response in under 1 s | ✅ 164 ms |
-| `rt_probe: p(95)<1000` | An ordinary visitor also gets a response in under 1 s while the load runs | ✅ 168 ms |
+| `rt_probe: p(95)<1000` | An ordinary visitor also gets a response in under 1 s while the load runs | ✅ 162 ms |
 
 ## 3. Results
 
@@ -112,21 +112,21 @@ Test run on 8 December 2026, from one machine, against `quickpizza.grafana.com`.
 
 | Phase | Visits | Min | Avg | Median | p95 | Max |
 |---|---:|---:|---:|---:|---:|---:|
-| Before load (single user) | 15 | 156 ms | 161 ms | 161 ms | 165 ms | 166 ms |
-| During load (single user) | 16 | 155 ms | 162 ms | 161 ms | 168 ms | 168 ms |
-| During load (all 1000 users) | 1000 | 153 ms | 160 ms | 160 ms | 164 ms | 172 ms |
-| After load (single user) | 16 | 157 ms | 160 ms | 160 ms | 163 ms | 164 ms |
+| Before load (single user) | 15 | 158 ms | 160 ms | 160 ms | 163 ms | 167 ms |
+| During load (single user) | 15 | 157 ms | 160 ms | 160 ms | 162 ms | 162 ms |
+| During load (all 1000 users) | 1000 | 156 ms | 160 ms | 160 ms | 164 ms | 182 ms |
+| After load (single user) | 15 | 158 ms | 160 ms | 159 ms | 162 ms | 163 ms |
 
 ### Full visit time (adds DNS + TCP + TLS)
 
 | Phase | Visits | Min | Avg | Median | p95 | Max |
 |---|---:|---:|---:|---:|---:|---:|
-| Before load (single user) | 15 | 476 ms | 499 ms | 490 ms | 540 ms | 632 ms |
-| During load (single user) | 16 | 468 ms | 485 ms | 486 ms | 496 ms | 497 ms |
-| During load (all 1000 users) | 1000 | 461 ms | 481 ms | 482 ms | 491 ms | 498 ms |
-| After load (single user) | 16 | 476 ms | 486 ms | 484 ms | 495 ms | 497 ms |
+| Before load (single user) | 15 | 479 ms | 494 ms | 485 ms | 532 ms | 625 ms |
+| During load (single user) | 15 | 477 ms | 482 ms | 482 ms | 487 ms | 488 ms |
+| During load (all 1000 users) | 1000 | 473 ms | 482 ms | 481 ms | 490 ms | 511 ms |
+| After load (single user) | 15 | 480 ms | 486 ms | 485 ms | 492 ms | 493 ms |
 
-**Errors:** 0 of 1,047 requests failed. All 3,141 checks passed.
+**Errors:** 0 of 1,045 requests failed. All 3,135 checks passed.
 
 ### Where the time goes (average of all requests)
 
@@ -136,17 +136,17 @@ Test run on 8 December 2026, from one machine, against `quickpizza.grafana.com`.
 | TLS handshake | 163 ms |
 | Waiting for first byte (TTFB) | 160 ms |
 | Download of the 2.8 KB body | 0.1 ms |
-| **Total** | **~481 ms** |
+| **Total** | **~482 ms** |
 
 ## 4. Did the load test affect response time?
 
 **No measurable impact.**
 
-- The median response time was **161 ms before** the load, **161 ms during** it for the probe user, and **160 ms** across all 1000 users.
-- The p95 moved from 165 ms to 168 ms for the probe user. That 3 ms difference is within the normal variation between requests.
-- Response times after the load matched those before it (median 160 ms). There was nothing to recover from.
-- No errors and no timeouts occurred. The slowest of the 1000 visits took 172 ms.
-- The full visit time was even slightly *higher* before the load (p95 540 ms, max 632 ms). That comes from the very first request, which paid for an uncached DNS lookup (95 ms; later lookups took ~3 ms). It is not caused by the application.
+- The median response time was **160 ms before** the load, **160 ms during** it for the probe user, and **160 ms** across all 1000 users.
+- The p95 was 163 ms before the load and 162 ms during it for the probe user. That 1 ms difference is within the normal variation between requests.
+- Response times after the load matched those before it (median 159 ms). There was nothing to recover from.
+- No errors and no timeouts occurred. The slowest of the 1000 visits took 182 ms.
+- The full visit time was even slightly *higher* before the load (p95 532 ms, max 625 ms). That comes from the very first request, which paid for an uncached DNS lookup: its connection setup took up to 464 ms, against an average of 322 ms. It is not caused by the application.
 
 **Why the application was not affected:**
 
@@ -286,7 +286,7 @@ content-length: 34
 ## 7. Conclusion
 
 - The test sent **1000 homepage visits in 15 seconds** over HTTPS, with **0% errors**.
-- Response time was the same **before (161 ms), during (160–161 ms) and after (160 ms)** the load. The load had **no measurable impact**.
+- Response time was the same **before (160 ms), during (160 ms) and after (159 ms)** the load. The load had **no measurable impact**.
 - The application meets modern response-time targets: server response p95 under 200 ms and a full first visit under 0.5 s.
 - About two thirds of a first visit's time is TCP and TLS connection setup, not server work. HTTP/2 connection reuse, caching headers and a CDN would help users more than server capacity would.
 - To find the application's actual limit, the next step would be a **stress test**: raise the arrival rate in steps (for example 100, 250 and 500 users per second) and watch for the point where p95 rises or errors appear.
